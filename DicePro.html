@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>超级骰子</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0071e3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="超级骰子" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f5f7;
+    color: #1d1d1f;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    width: 380px;
+    padding: 36px 30px 28px;
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 8px 30px rgba(0,0,0,.08);
+    text-align: center;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    color: #1d1d1f;
+    margin-bottom: 24px;
+  }
+  .settings {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .settings label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #86868b;
+    white-space: nowrap;
+  }
+  .settings input {
+    width: 66px;
+    padding: 8px 6px;
+    border: 1.5px solid #d2d2d7;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 500;
+    color: #1d1d1f;
+    background: #fbfbfd;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .settings input:focus {
+    border-color: #0071e3;
+    box-shadow: 0 0 0 3px rgba(0,113,227,.15);
+  }
+  .result {
+    font-size: 90px;
+    font-weight: 600;
+    line-height: 1;
+    margin-bottom: 28px;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1d1d1f;
+    letter-spacing: -3px;
+    transition: color .3s;
+  }
+  .result.rolling {
+    animation: shake .2s infinite;
+    color: #0071e3;
+  }
+  .result.pop {
+    animation: pop .45s cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    25% { transform: translateY(-6px) rotate(-4deg); }
+    75% { transform: translateY(6px) rotate(4deg); }
+  }
+  @keyframes pop {
+    0% { transform: scale(.5); opacity: .2; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .action-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  button {
+    flex: 1;
+    padding: 13px;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 590;
+    letter-spacing: 1px;
+    color: #fff;
+    background: #0071e3;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+  }
+  button:hover { background: #0077ed; }
+  button:active { transform: scale(.97); background: #0066cc; }
+  button:disabled {
+    background: #aac9f0;
+    cursor: not-allowed;
+  }
+  .count-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #f5f5f7;
+    border-radius: 12px;
+    padding: 0 8px 0 10px;
+  }
+  .count-wrap label {
+    font-size: 13px;
+    color: #86868b;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .count-wrap input {
+    width: 42px;
+    padding: 8px 4px;
+    border: none;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 500;
+    color: #1d1d1f;
+    background: transparent;
+    outline: none;
+  }
+  .history {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    min-height: 36px;
+  }
+  .history-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 15px;
+    font-size: 13px;
+    font-weight: 540;
+    background: #f2f2f6;
+    color: #1d1d1f;
+    animation: fadeIn .3s ease;
+  }
+  .history-item.new {
+    background: #0071e3;
+    color: #fff;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(.7); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .history-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    color: #c7c7cc;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .history-divider::before,
+  .history-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e5e5ea;
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <h1>超级骰子</h1>
+    <div class="settings">
+      <label>最小</label>
+      <input type="number" id="min" value="1" />
+      <label>最大</label>
+      <input type="number" id="max" value="100" />
+    </div>
+    <div class="result" id="result">?</div>
+    <div class="action-row">
+      <div class="count-wrap">
+        <label>次数</label>
+        <input type="number" id="count" value="1" min="1" max="99" />
+      </div>
+      <button id="rollBtn">开始</button>
+    </div>
+  </div>
+
+  <script>
+    const minInput = document.getElementById("min");
+    const maxInput = document.getElementById("max");
+    const countInput = document.getElementById("count");
+    const resultEl = document.getElementById("result");
+    const rollBtn = document.getElementById("rollBtn");
+    const appEl = document.querySelector(".app");
+
+    let historyDivider = null;
+    let historyEl = null;
+
+    function ensureHistory() {
+      if (!historyEl) {
+        historyDivider = document.createElement("div");
+        historyDivider.className = "history-divider";
+        historyDivider.textContent = "记录";
+        appEl.appendChild(historyDivider);
+
+        historyEl = document.createElement("div");
+        historyEl.className = "history";
+        appEl.appendChild(historyEl);
+      }
+    }
+
+    function randomInRange(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function addResults(numbers) {
+      ensureHistory();
+
+      requestAnimationFrame(() => {
+        numbers.forEach((n, i) => {
+          const item = document.createElement("span");
+          item.className = "history-item new" + (i < numbers.length - 1 ? "" : "");
+          item.textContent = n;
+          historyEl.prepend(item);
+
+          if (i < numbers.length - 1) {
+            setTimeout(() => item.classList.remove("new"), 600 + i * 120);
+          } else {
+            setTimeout(() => item.classList.remove("new"), 1200);
+          }
+        });
+      });
+    }
+
+    rollBtn.addEventListener("click", () => {
+      let min = parseInt(minInput.value, 10);
+      let max = parseInt(maxInput.value, 10);
+      let count = parseInt(countInput.value, 10);
+
+      if (isNaN(min) || isNaN(max)) {
+        alert("请输入有效的数字范围");
+        return;
+      }
+      if (min > max) [min, max] = [max, min];
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 99) count = 99;
+      countInput.value = count;
+
+      const results = Array.from({ length: count }, () => randomInRange(min, max));
+
+      rollBtn.disabled = true;
+      resultEl.classList.remove("pop");
+      resultEl.classList.add("rolling");
+
+      let ticks = 0;
+      const timer = setInterval(() => {
+        resultEl.textContent = randomInRange(min, max);
+        ticks++;
+        if (ticks >= 15) {
+          clearInterval(timer);
+          resultEl.classList.remove("rolling");
+          resultEl.textContent = results[results.length - 1];
+          resultEl.classList.add("pop");
+          addResults(results);
+          rollBtn.disabled = false;
+        }
+      }, 60);
+    });
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
+</body>
+</html>
